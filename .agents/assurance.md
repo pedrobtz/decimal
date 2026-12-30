@@ -30,7 +30,7 @@ share #66) and one per oracle group (#67 native boundaries, #68 Parquet,
 | sanitizers    | done   | native-checks.yaml |
 | valgrind      | done   | native-checks.yaml |
 | rchk          | done   | native-checks.yaml |
-| gctorture     | done   | native-checks.yaml |
+| gctorture     | done   | gctorture.yaml     |
 | analyzers     | gap #63 |                    |
 | alloc-failure | gap #64 |                    |
 | mutation      | gap #65 |                    |
