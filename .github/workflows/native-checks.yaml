@@ -1,10 +1,10 @@
 on:
   workflow_dispatch:
 
-  # Gate the C, and only the C. These jobs take about seventeen minutes in
-  # parallel, nearly all of it gctorture, which is worth paying on a change to
-  # src/ and on nothing else: a vignette or roxygen edit still gets the
-  # ordinary checks and nothing more. The r-actions workflows also skip
+  # Gate the C, and only the C. gctorture, which was most of the time here,
+  # has its own caller, gctorture.yaml, with step 100 on its schedule. These
+  # are worth paying on a change to src/ and on nothing else: a vignette or
+  # roxygen edit still gets the ordinary checks and nothing more. The r-actions workflows also skip
   # documentation-only changes themselves.
   pull_request:
     paths:
@@ -12,8 +12,7 @@ on:
       - ".github/workflows/native-checks.yaml"
       - ".github/valgrind.supp"
 
-  # The full set runs weekly: gctorture at its full step, and the ASan
-  # containers below.
+  # The full set runs weekly: valgrind and the ASan containers below.
   schedule:
     - cron: "47 4 * * 1"
 
@@ -45,14 +44,14 @@ jobs:
   valgrind:
     uses: pedrobtz/r-actions/.github/workflows/valgrind.yml@v1
     with:
+      # quick skips valgrind; the weekly schedule, a dispatch and a full-ci
+      # pull request run it.
+      profile: auto
       # arrow's and data.table's worker threads, "possibly lost" at exit.
       suppressions: .github/valgrind.supp
 
   lto:
     uses: pedrobtz/r-actions/.github/workflows/lto.yml@v1
-
-  gctorture:
-    uses: pedrobtz/r-actions/.github/workflows/gctorture.yml@v1
 
   rchk:
     uses: pedrobtz/r-actions/.github/workflows/rchk.yml@v1

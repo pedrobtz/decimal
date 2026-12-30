@@ -90,6 +90,7 @@ Beyond the shared commands:
 Rscript -e "devtools::test(filter = 'context')"            # one test group
 Rscript -e "devtools::test_active_file('R/<module>.R')"    # file pair
 gh workflow run native-checks.yaml --ref main              # native suite
+gh workflow run gctorture.yaml --ref <branch>              # gctorture, step 100
 ```
 
 `devtools::test_active_file()` works when production and test file names
@@ -177,14 +178,17 @@ Layout, one file per concern, is listed in [Testing](.agents/testing.md).
 
 ## Continuous integration
 
-- `R-CMD-check.yaml` — **deviation:** still a hand-rolled `r-lib/actions`
-  matrix, not a call to r-actions' `r-cmd-check.yml`, so it does not yet count
-  as the pre-submission check. #23 tracks the adoption; #29 tracks gating the
-  jobs on documentation-only pull requests.
-- `native-checks.yaml` — r-actions' sanitizers, Valgrind, LTO, gctorture and
-  rchk. Runs on pull requests that touch `src/**` (about seventeen minutes,
-  nearly all gctorture) and on dispatch. #27 tracks a Valgrind failure on
-  possibly-lost thread blocks from arrow and data.table.
+- `R-CMD-check.yaml` — r-actions' `r-cmd-check.yml`, quick on a pull request
+  and full (with Windows R-devel and noSuggests) on the weekly schedule, on
+  dispatch and under `full-ci`.
+- `native-checks.yaml` — r-actions' sanitizers, Valgrind, LTO, rchk,
+  analyzers and cran-special. Runs on pull requests that touch `src/**` and
+  weekly; Valgrind and the ASan containers run in the full profile only.
+- `gctorture.yaml` — r-actions' gctorture, from its `examples/gctorture.yml`:
+  the wide quick step under a 10-minute budget on a pull request that touches
+  `src/**`, step 100 weekly and on dispatch, and one `gctorture` issue while
+  the schedule is red. Dispatch it on the branch before a release or a
+  `PROTECT` or finalizer change.
 - `coverage.yml` — r-actions' coverage on push and pull request; the badge
   commit goes to `gh-pages`.
 - `pkgdown.yaml` — builds the site and deletes `CLAUDE.md` and `AGENTS.md`
