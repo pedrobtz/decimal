@@ -189,8 +189,8 @@ Layout, one file per concern, is listed in [Testing](.agents/testing.md).
   `src/**`, step 100 weekly and on dispatch, and one `gctorture` issue while
   the schedule is red. Dispatch it on the branch before a release or a
   `PROTECT` or finalizer change.
-- `coverage.yml` — r-actions' coverage on push and pull request; the badge
-  commit goes to `gh-pages`.
+- `coverage.yml` — r-actions' coverage, weekly on main and on demand, never on a
+  pull request; the badge commit goes to `gh-pages`.
 - `pkgdown.yaml` — builds the site and deletes `CLAUDE.md` and `AGENTS.md`
   from the throwaway checkout first, because pkgdown renders every top-level
   `.md` file as a page.

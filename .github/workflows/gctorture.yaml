@@ -3,7 +3,12 @@ on:
   # push after merge would check the same tree again. Main is checked by the
   # schedule below. Pull requests run it on a change to the C only, as
   # native-checks.yaml does: gctorture tests the PROTECT discipline of src/.
+  # On a pull request, only `full-ci` runs this, once; the next push does
+  # not (ci.md, Lean PRs). A push still starts the workflow, with every job
+  # skipped and no runner taken, so that it cancels a full run of the commit
+  # it replaces.
   pull_request:
+    types: [synchronize, labeled]
     paths:
       - "src/**"
       - ".github/workflows/gctorture.yaml"
@@ -30,6 +35,10 @@ permissions:
 # setting.
 jobs:
   gctorture:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'synchronize'
+        && contains(github.event.pull_request.labels.*.name, 'full-ci'))
     uses: pedrobtz/r-actions/.github/workflows/gctorture.yml@v1
     with:
       profile: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'quick' }}
