@@ -3,8 +3,7 @@ on:
   # push after merge would check the same tree again. Main is checked by the
   # schedule below, which skips a commit it has already checked (r-actions
   # README, "Pushes to main").
-  # `labeled`/`unlabeled` so that adding or removing a CI label (`full-ci`,
-  # `ci:minimal`, `skip-ci:<workflow>`) reruns it.
+  # `labeled` so that adding `full-ci` starts the full set (ci.md, Lean PRs).
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   # The full set (CRAN-like containers, nosuggests) runs weekly and on

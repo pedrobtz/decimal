@@ -6,7 +6,12 @@ on:
   # are worth paying on a change to src/ and on nothing else: a vignette or
   # roxygen edit still gets the ordinary checks and nothing more. The r-actions workflows also skip
   # documentation-only changes themselves.
+  # On a pull request, only `full-ci` runs this, once; the next push does
+  # not (ci.md, Lean PRs). A push still starts the workflow, with every job
+  # skipped and no runner taken, so that it cancels a full run of the commit
+  # it replaces.
   pull_request:
+    types: [synchronize, labeled]
     paths:
       - "src/**"
       - ".github/workflows/native-checks.yaml"
@@ -36,12 +41,20 @@ jobs:
   # under the full profile: the weekly schedule, a dispatch and a pull
   # request labelled full-ci (#78).
   sanitizers:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'synchronize'
+        && contains(github.event.pull_request.labels.*.name, 'full-ci'))
     uses: pedrobtz/r-actions/.github/workflows/sanitizers.yml@v1
     with:
       asan: true
       profile: auto
 
   valgrind:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'synchronize'
+        && contains(github.event.pull_request.labels.*.name, 'full-ci'))
     uses: pedrobtz/r-actions/.github/workflows/valgrind.yml@v1
     with:
       # quick skips valgrind; the weekly schedule, a dispatch and a full-ci
@@ -51,15 +64,27 @@ jobs:
       suppressions: .github/valgrind.supp
 
   lto:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'synchronize'
+        && contains(github.event.pull_request.labels.*.name, 'full-ci'))
     uses: pedrobtz/r-actions/.github/workflows/lto.yml@v1
 
   rchk:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'synchronize'
+        && contains(github.event.pull_request.labels.*.name, 'full-ci'))
     uses: pedrobtz/r-actions/.github/workflows/rchk.yml@v1
 
   # Compiler static analysis (-fanalyzer). Findings in the vendored
   # mpdecimal are reported but not gated; reporting only until the
   # package's own code is at zero (#63).
   analyzers:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'synchronize'
+        && contains(github.event.pull_request.labels.*.name, 'full-ci'))
     uses: pedrobtz/r-actions/.github/workflows/analyzers.yml@v1
     with:
       exclude: |
@@ -69,4 +94,8 @@ jobs:
   # above reproduces. No `profile` here, unlike most callers: `quick` would
   # skip all three on every pull request.
   cran-special:
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action != 'synchronize'
+        && contains(github.event.pull_request.labels.*.name, 'full-ci'))
     uses: pedrobtz/r-actions/.github/workflows/cran-special.yml@v1
